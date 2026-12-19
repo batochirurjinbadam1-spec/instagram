@@ -2,6 +2,7 @@
 
 import { supabase } from "@/lib/supabase/client"
 import { Textarea } from "@/components/ui/textarea"
+import { Button } from "@/components/ui/button"
 import { AwardIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
@@ -21,7 +22,7 @@ const ImageIcon = () => (
 )
 
 export default function CreatingStoryPage() {
-    const [caption,setCaption]= useState("")
+  const [caption, setCaption] = useState("")
   const router = useRouter()
   const inputRef = useRef(null)
   const [file, setFile] = useState(null)
@@ -59,7 +60,7 @@ export default function CreatingStoryPage() {
     if (!file) return
     setUploading(true)
     setError("")
-    
+
     // unique name so same-named files never overwrite each other
     const path = `images/${Date.now()}-${file.name}`
 
@@ -73,28 +74,31 @@ export default function CreatingStoryPage() {
       setError(uploadError.message)
       return
     }
-     
+
     const { data } = supabase.storage.from("story_image").getPublicUrl(path)
     console.log("story url:", data.publicUrl)
 
     router.push("/instagram_page")
     const response = await supabase.from("posts")
-    .insert({image_url:data.publicUrl,caption:caption,})
+      .insert({ image_url: data.publicUrl, caption: caption })
   }
-function handleCaption(e){
+
+  function handleCaption(e) {
     setCaption(e)
-}
+  }
+
   return (
-    <div className="flex min-h-screen flex-col bg-white text-black">
+    <div className="flex min-h-screen flex-col bg-black text-white">
       {/* Top bar */}
-      <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-neutral-200 bg-white px-4 sm:px-8">
-        <button
+      <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-white/10 bg-black/80 px-4 backdrop-blur sm:px-8">
+        <Button
+          variant="outline"
           onClick={() => router.push("/instagram_page")}
-          className="flex items-center gap-1 rounded-full border border-black px-4 py-1.5 text-sm font-semibold transition hover:bg-black hover:text-white active:scale-95"
+          className="gap-1 rounded-full border-white/30 bg-transparent px-4 text-sm font-semibold text-white transition hover:bg-white hover:text-black active:scale-95"
         >
           <BackIcon />
           Back
-        </button>
+        </Button>
 
         <div className="flex items-center gap-2">
           <img src="/instagram-logo.png" alt="instagram logo" className="h-8 w-8" />
@@ -117,60 +121,68 @@ function handleCaption(e){
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-stretch gap-6 px-4 py-6 sm:px-8 lg:flex-row lg:items-center lg:gap-10">
         {/* Landscape (16:9) preview area */}
         <div className="flex-1">
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100">
+          <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-zinc-950">
             {preview ? (
               <div className="flex h-full w-full items-center justify-center bg-black">
                 <img src={preview} alt="story preview" className="h-full w-full object-contain" />
               </div>
             ) : (
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => inputRef.current?.click()}
-                className="flex h-full w-full flex-col items-center justify-center gap-3 text-neutral-400 transition hover:bg-neutral-50 hover:text-black"
+                className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-none text-zinc-500 transition hover:bg-zinc-900 hover:text-white"
               >
                 <ImageIcon />
                 <span className="text-sm font-medium">Click to choose a photo</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>
 
         {/* Actions */}
-        <div className="flex w-full flex-col gap-4 lg:w-80">
+        <div className="flex w-full flex-col gap-5 lg:w-80">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Create story</h1>
-            <p className="mt-1 text-sm text-neutral-500">
+            <p className="mt-1 text-sm text-zinc-400">
               {file ? file.name : "Pick a landscape photo to share with your followers."}
             </p>
           </div>
 
           {!file ? (
-            <button
+            <Button
               onClick={() => inputRef.current?.click()}
-              className="rounded-xl bg-black py-3 text-base font-semibold text-white transition hover:bg-neutral-800 active:scale-95"
+              className="h-12 rounded-xl bg-white text-base font-semibold text-black transition hover:bg-zinc-200 active:scale-95"
             >
               Select from device
-            </button>
+            </Button>
           ) : (
             <div className="flex flex-col gap-3">
-                <Textarea placeholder="Description"  max={100} type={caption} onChange={(e)=>handleCaption(e.target.value)} />
-              <button
+              <Textarea
+                placeholder="Description"
+                max={100}
+                type={caption}
+                onChange={(e) => handleCaption(e.target.value)}
+                className="min-h-24 resize-none rounded-xl border-white/20 bg-zinc-900 text-white placeholder:text-zinc-500 focus-visible:border-white focus-visible:ring-1 focus-visible:ring-white"
+              />
+              <Button
                 onClick={shareStory}
                 disabled={uploading}
-                className="rounded-xl bg-black py-3 text-base font-semibold text-white transition hover:bg-neutral-800 active:scale-95 disabled:opacity-50"
+                className="h-12 rounded-xl bg-white text-base font-semibold text-black transition hover:bg-zinc-200 active:scale-95 disabled:opacity-50"
               >
                 {uploading ? "Sharing..." : "Share to story"}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={discard}
                 disabled={uploading}
-                className="rounded-xl border border-black py-3 text-base font-semibold transition hover:bg-neutral-100 active:scale-95 disabled:opacity-50"
+                className="h-12 rounded-xl border-white/30 bg-transparent text-base font-semibold text-white transition hover:bg-white/10 hover:text-white active:scale-95 disabled:opacity-50"
               >
                 Choose another
-              </button>
+              </Button>
             </div>
           )}
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-red-500">{error}</p>}
         </div>
       </main>
     </div>
